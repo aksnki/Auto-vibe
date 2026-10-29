@@ -469,3 +469,4 @@ window.addEventListener('offline', function() {
     console.log('Connection lost');
     // Show offline notification if needed
 });
+
