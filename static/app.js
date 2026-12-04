@@ -296,7 +296,8 @@ function initHero3DCanvas() {
     let isVisible = true;
 
     const mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
-    const particleCount = window.innerWidth < 768 ? 42 : 78;
+    const isMobile = window.innerWidth < 768;
+    const particleCount = isMobile ? 26 : 78;
     const particles = [];
 
     const resize = () => {
@@ -373,24 +374,26 @@ function initHero3DCanvas() {
             projected.push({ x: px, y: py, alpha, isCrimson: p.isCrimson });
         }
 
-        // Subtle 3D constellation links for nearby particles
-        for (let i = 0; i < projected.length; i++) {
-            const a = projected[i];
-            for (let j = i + 1; j < projected.length; j++) {
-                const b = projected[j];
-                const dx = a.x - b.x;
-                const dy = a.y - b.y;
-                const distSq = dx * dx + dy * dy;
-                if (distSq < 13000) {
-                    const lineAlpha = (1 - distSq / 13000) * 0.16;
-                    ctx.beginPath();
-                    ctx.moveTo(a.x, a.y);
-                    ctx.lineTo(b.x, b.y);
-                    ctx.strokeStyle = a.isCrimson || b.isCrimson
-                        ? `rgba(220, 38, 38, ${lineAlpha})`
-                        : `rgba(255, 255, 255, ${lineAlpha * 0.6})`;
-                    ctx.lineWidth = 0.8;
-                    ctx.stroke();
+        // Subtle 3D constellation links for nearby particles (desktop only for mobile battery/FPS)
+        if (width >= 768) {
+            for (let i = 0; i < projected.length; i++) {
+                const a = projected[i];
+                for (let j = i + 1; j < projected.length; j++) {
+                    const b = projected[j];
+                    const dx = a.x - b.x;
+                    const dy = a.y - b.y;
+                    const distSq = dx * dx + dy * dy;
+                    if (distSq < 13000) {
+                        const lineAlpha = (1 - distSq / 13000) * 0.16;
+                        ctx.beginPath();
+                        ctx.moveTo(a.x, a.y);
+                        ctx.lineTo(b.x, b.y);
+                        ctx.strokeStyle = a.isCrimson || b.isCrimson
+                            ? `rgba(220, 38, 38, ${lineAlpha})`
+                            : `rgba(255, 255, 255, ${lineAlpha * 0.6})`;
+                        ctx.lineWidth = 0.8;
+                        ctx.stroke();
+                    }
                 }
             }
         }
@@ -419,6 +422,7 @@ function initHero3DCanvas() {
 
 /* ===== 10. Interactive 3D Trademark Logo Stage ===== */
 function initAboutLogo3D() {
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     const stage = document.getElementById('aboutLogoStage');
     const logo3d = document.getElementById('aboutLogo3d');
     if (!stage || !logo3d) return;
